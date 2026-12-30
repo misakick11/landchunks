@@ -1,0 +1,29 @@
+name: LandChunks
+version: 1.0.0
+main: me.landchunks.LandPlugin
+api-version: '26.3'
+description: 땅따먹기용 청크별 랜덤 테마 월드 생성기
+commands:
+  landgen:
+    description: 땅따먹기 월드를 만들고 30x30 청크를 랜덤 테마로 채웁니다
+    usage: /landgen [tp|info]
+    permission: landchunks.admin
+  landmap:
+    description: 청크별 땅 주인을 실시간으로 보여주는 지도를 받습니다
+    usage: /landmap
+    permission: landchunks.use
+  landteam:
+    description: 플레이어를 팀에 넣거나 뺍니다
+    usage: /landteam <닉네임> <red|yellow|blue|green|none>
+    permission: landchunks.admin
+  landset:
+    description: 서 있는 청크의 주인을 바꿉니다 (테스트용)
+    usage: /landset <red|yellow|blue|green|none>
+    permission: landchunks.admin
+permissions:
+  landchunks.use:
+    description: 땅 지도 받기 (모두 사용 가능)
+    default: true
+  landchunks.admin:
+    description: LandChunks 관리 명령어
+    default: op
