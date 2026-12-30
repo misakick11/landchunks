@@ -97,15 +97,29 @@ final class Capture {
         int minY = store.minY;
         int height = store.height;
 
+        // 높이 정보(heightmap)에 기대지 않고 칸 전체를 맨 아래부터 맨 위까지 훑습니다.
+        // 공기는 건너뛰고(빈 칸은 0번=공기로 남음) 공기가 아닌 블록만 번호표에 넣어요.
         short[] blocks = new short[256 * height];
+        int nonAir = 0;
+        int highest = minY;
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                int top = Math.min(snap.getHighestBlockYAt(x, z) + 2, minY + height - 1);
-                for (int y = minY; y <= top; y++) {
+                for (int y = minY; y < minY + height; y++) {
+                    if (snap.getBlockType(x, y, z).isAir()) {
+                        continue;
+                    }
                     BlockData bd = snap.getBlockData(x, y, z);
                     blocks[((y - minY) * 16 + z) * 16 + x] = (short) store.blockId(bd);
+                    nonAir++;
+                    if (y > highest) {
+                        highest = y;
+                    }
                 }
             }
+        }
+        if (idx % 100 == 0) {
+            plugin.getLogger().info("[가져오기] 칸 " + idx + " <- 야생 청크 (" + srcX[idx] + ", " + srcZ[idx]
+                    + "): 블록 " + nonAir + "개, 가장 높은 블록 y=" + highest);
         }
 
         byte[] biomes = new byte[16 * (height / 4)];
