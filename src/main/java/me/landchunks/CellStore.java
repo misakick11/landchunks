@@ -118,6 +118,10 @@ public final class CellStore {
         return n;
     }
 
+    public int paletteSize() {
+        return blockPalette.size();
+    }
+
     /** 가져오기가 끝나면 한 번 불러서 읽기 전용 배열을 만듭니다 */
     public void freeze() {
         blockArray = blockPalette.toArray(new BlockData[0]);

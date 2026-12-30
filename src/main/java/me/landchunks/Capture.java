@@ -2,6 +2,7 @@ package me.landchunks;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Material;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.World;
 import org.bukkit.block.Biome;
@@ -118,8 +119,17 @@ final class Capture {
             }
         }
         if (idx % 100 == 0) {
+            Material center = Material.AIR;
+            for (int y = minY + height - 1; y >= minY; y--) {
+                Material t = snap.getBlockType(8, y, 8);
+                if (!t.isAir()) {
+                    center = t;
+                    break;
+                }
+            }
             plugin.getLogger().info("[가져오기] 칸 " + idx + " <- 야생 청크 (" + srcX[idx] + ", " + srcZ[idx]
-                    + "): 블록 " + nonAir + "개, 가장 높은 블록 y=" + highest);
+                    + "): 블록 " + nonAir + "개, 가장 높은 블록 y=" + highest
+                    + ", 중앙 맨 위 블록=" + center + ", 번호표 " + store.paletteSize() + "종");
         }
 
         byte[] biomes = new byte[16 * (height / 4)];
