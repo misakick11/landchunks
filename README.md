@@ -2,40 +2,45 @@
 
 Paper 26.4.1 / Java 25 용 플러그인입니다.
 
-## 하는 일
-- `/landgen` 한 줄이면 `land` 월드를 만들고 30x30(900개) 청크를 청크마다 랜덤 테마로 채웁니다.
-  - 테마: 평원, 숲, 바다, 사막, 설원, 산, 늪, 황무지, 마을
+## 땅 만드는 방식
+- `/landgen` 한 줄이면 이렇게 돌아갑니다.
+  1. 진짜 야생 월드(`land_source`, 마크 기본 지형 + 구조물)를 만들고,
+  2. 그 안의 **랜덤 좌표 청크 900개**를 하나씩 뽑아서 블록과 바이옴을 통째로 복사해 두고(`cells.dat`),
+  3. 30x30(900칸) `land` 월드의 각 칸에 그 청크를 붙여 넣습니다.
+- 그래서 칸마다 바다, 사막, 설원, 산, 정글, 마을 조각 같은 진짜 야생 지형이 랜덤으로 나옵니다.
+- 같은 시드면 같은 땅이 나옵니다 (`config.yml` 의 `seed`).
+- 첫 생성은 야생 청크를 수백 번 만드느라 10~20분 이상 걸릴 수 있고, `land_source` 폴더가 수백 MB 로 커집니다.
+  끝나면 `land_source` 폴더는 지워도 됩니다 (땅 자료는 `cells.dat` 에 저장돼 있어요).
 - 월드보더는 자동으로 480x480(중심 0,0)으로 설정됩니다.
 - 청크 경계를 넘는 물/용암 흐름, 불/잔디 번짐, 나무 성장, 피스톤 밀기를 막습니다.
-- `/landgen tp` : 땅 월드로 이동, `/landgen info` : 서 있는 청크의 테마 확인
 
-## 땅 지도
-- `/landmap` : 땅 지도 아이템을 받습니다. 손에 들고 있으면 30x30 청크의 주인이 실시간으로 보입니다.
-  - 주인 없는 땅은 흰색, 빨강/노랑/파랑/초록 팀 땅은 팀 색, 내 위치는 화살표로 표시됩니다.
-  - 위쪽이 북쪽, 오른쪽이 동쪽입니다.
-- `/landset <red|yellow|blue|green|none>` : 서 있는 청크의 주인을 바꿉니다 (점령 규칙을 만들기 전 테스트용).
-- 땅 주인은 `plugins/LandChunks/owners.yml` 에 저장됩니다.
+### 알아둘 점
+- 칸 하나는 야생 청크 하나라서 큰 나무나 마을은 칸 경계에서 잘릴 수 있습니다.
+- 블록만 복사합니다. 상자 안 아이템, 표지판 글자, 몬스터 스포너 종류, 주민 같은 엔티티는 복사되지 않습니다.
+- 칸 경계에는 높이 차이로 절벽이 생길 수 있습니다.
 
-## 팀과 침입
-- `/landteam <닉네임> <red|yellow|blue|green|none>` : 플레이어를 팀에 넣습니다 (`/landteam list` 로 확인). `teams.yml` 에 저장됩니다.
+## 명령어
+- `/landgen` : 땅 월드 생성 (한 번만). `/landgen tp` 이동, `/landgen info` 서 있는 칸이 야생 어디에서 왔는지 확인
+- `/landmap` : 땅 지도 받기 (손에 들고 있으면 30x30 청크의 주인이 실시간으로 보임)
+  - 주인 없는 땅은 흰색, 빨강/노랑/파랑/초록 팀 땅은 팀 색, 내 위치는 화살표입니다.
+- `/landteam <닉네임> <red|yellow|blue|green|none>` : 팀 배정 (`/landteam list` 로 확인)
+- `/landset <red|yellow|blue|green|none>` : 서 있는 청크의 주인을 바꿈 (점령 규칙을 만들기 전 테스트용)
+
+## 침입
 - 남의 땅(다른 팀 소유 청크)에 들어가면:
   - 땅 주인 팀 전원에게 채팅 알림 + 알림음이 갑니다. 같은 사람은 10초 안에 다시 알리지 않습니다.
   - 그 땅에 있는 동안 느려짐 디버프가 걸리고, 땅을 벗어나면 곧 풀립니다.
   - 땅 주인 팀의 지도에 침입자 위치가 빨간 표시로 나옵니다 (다른 팀 지도에는 안 보입니다).
 - `config.yml` 의 `intrusion.slow-level` (0=느려짐 I, 1=II, -1=끔), `intrusion.alert-cooldown-seconds` 로 조절합니다.
-- 팀이 없는 사람(관리자)은 침입 판정에서 빠집니다. 주인 없는 땅에서도 아무 일도 없습니다.
+- 팀이 없는 사람(관리자)은 침입 판정에서 빠집니다.
 
 ## 빌드
 JDK 25 와 Gradle 이 필요합니다.
 
     gradle build
 
-결과물은 `build/libs/LandChunks.jar` 이고, 서버의 `plugins/` 폴더에 넣고 재시작하면 됩니다.
-
-GitHub 에 올리면 `.github/workflows/build.yml` 이 자동으로 빌드해서 jar 를 Actions 결과물로 받을 수 있습니다.
-
-## 설정
-`plugins/LandChunks/config.yml` 의 `seed` 를 바꾸면 땅 배치가 달라집니다 (월드를 만들기 전에 바꿔야 합니다).
+결과물은 `build/libs/LandChunks.jar` 입니다. GitHub 에 올리면 `.github/workflows/build.yml` 이 자동으로 빌드해서 jar 를 Actions 결과물로 받을 수 있습니다.
 
 ## 월드 다시 만들기
-서버를 끄고 `land` 폴더를 지우고, config.yml 의 `created` 를 `false` 로 되돌린 뒤 서버를 켜서 `/landgen` 을 다시 치면 됩니다.
+서버를 끄고 `land`, `land_source` 폴더와 `plugins/LandChunks/cells.dat` 를 지우고, config.yml 의 `created` 를 `false` 로 되돌린 뒤
+(다른 땅을 원하면 `seed` 도 바꾸고) 서버를 켜서 `/landgen` 을 다시 칩니다.

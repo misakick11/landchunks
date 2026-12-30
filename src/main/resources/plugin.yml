@@ -1,11 +1,11 @@
 name: LandChunks
-version: 1.0.0
+version: 1.1.0
 main: me.landchunks.LandPlugin
 api-version: '26.3'
-description: 땅따먹기용 청크별 랜덤 테마 월드 생성기
+description: 땅따먹기용 야생 랜덤 청크 월드 생성기
 commands:
   landgen:
-    description: 땅따먹기 월드를 만들고 30x30 청크를 랜덤 테마로 채웁니다
+    description: 야생 월드의 랜덤 청크 900개를 떼어와 30x30 땅 월드를 만듭니다
     usage: /landgen [tp|info]
     permission: landchunks.admin
   landmap:
